@@ -1,0 +1,189 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  --font-body: "Quicksand", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-hero-bg: #4E612F;
+  --color-primary: #536632;
+  --color-primary-soft: #6A8042;
+  --color-accent: #ED7A13;
+  --color-accent-deep: #B85600;
+  --color-amber-cta: #FF9F1C;
+
+  --color-sky-top: #5FB2EA;
+  --color-sky-mid: #8DCBF2;
+  --color-sky-bottom: #BFE2F8;
+
+  --color-canvas: #FFFFFF;
+  --color-cream: #FFF9ED;
+  --color-cream-warm: #FFF9E3;
+  --color-ink: #141414;
+  --color-body: #1F1D1A;
+  --color-muted: #4A443B;
+  --color-placeholder: #6B655B;
+  --color-border-subtle: #D6D1C7;
+
+  --color-success: #15803D;
+  --color-success-bg: #ECFDF5;
+  --color-warning: #9A5B00;
+  --color-warning-bg: #FFFBEB;
+  --color-error: #C81E1E;
+  --color-error-bg: #FEF2F2;
+  --color-info: #1D4ED8;
+  --color-info-bg: #EFF6FF;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    color: var(--color-ink);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+
+  button, a, [role="button"] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-body {
+  font-family: var(--font-body);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signature Graph-Paper Hero Background */
+.bg-hero-grid {
+  background-color: #4E612F;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+  background-size: 38px 38px;
+}
+
+/* Signature Sky-Blue Canvas */
+.bg-sky-canvas {
+  background: linear-gradient(180deg, #5FB2EA 0%, #8DCBF2 55%, #BFE2F8 100%);
+}
+
+/* Stepped Retro Band Skill Cards (WCAG AA/AAA Verified) */
+.skill-listening {
+  background: linear-gradient(180deg, #2F63E0 0% 58%, #4E7FF5 58% 72%, #769DF8 72% 86%, #A3BDFB 86% 100%);
+  color: #FFFFFF;
+}
+
+.skill-reading {
+  background: linear-gradient(180deg, #118259 0% 58%, #1EB57E 58% 72%, #52CA9E 72% 86%, #8CE0C0 86% 100%);
+  color: #FFFFFF;
+}
+
+.skill-speaking {
+  background: linear-gradient(180deg, #FBBD2E 0% 58%, #FCCD59 58% 72%, #FDDC86 72% 86%, #FEEBB4 86% 100%);
+  color: #141414;
+}
+
+.skill-writing {
+  background: linear-gradient(180deg, #D13D22 0% 58%, #F0563A 58% 72%, #F57D66 72% 86%, #F9A696 86% 100%);
+  color: #FFFFFF;
+}
+
+.skill-vocab {
+  background: linear-gradient(180deg, #7B3FD1 0% 58%, #9B5DE6 58% 72%, #B585EE 72% 86%, #D0B0F6 86% 100%);
+  color: #FFFFFF;
+}
+
+.banner-sky-stepped {
+  background: linear-gradient(180deg, #4FADEA 0% 42%, #71C0F0 42% 68%, #9BD6F6 68% 88%, #C6E8FB 88% 100%);
+}
+
+/* Neubrutalist Surfaces & Tactile Micro-interactions */
+.nb-card {
+  border: 3px solid #141414;
+  box-shadow: 6px 6px 0px #141414;
+  border-radius: 0;
+}
+
+.nb-card-sm {
+  border: 2px solid #141414;
+  box-shadow: 3px 3px 0px #141414;
+  border-radius: 0;
+}
+
+.nb-interactive {
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out;
+}
+
+.nb-interactive:hover:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 4px 4px 0px #141414;
+}
+
+.nb-interactive:active:not(:disabled) {
+  transform: translate(4px, 4px);
+  box-shadow: 1px 1px 0px #141414;
+}
+
+.nb-btn {
+  border: 2px solid #141414;
+  box-shadow: 4px 4px 0px #141414;
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out;
+}
+
+.nb-btn:hover:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px #141414;
+}
+
+.nb-btn:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0px #141414;
+}
+
+.nb-focus:focus-visible {
+  outline: 3px solid #2F63E0;
+  outline-offset: 2px;
+}
+
+.pixel-art {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Stamp perforated edge effect */
+.stamp-frame {
+  background: #FFFFFF;
+  border: 2px dashed #141414;
+  box-shadow: 4px 4px 0px #141414;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .nb-interactive,
+  .nb-btn {
+    transition: none;
+  }
+  .nb-interactive:hover,
+  .nb-interactive:active,
+  .nb-btn:hover,
+  .nb-btn:active {
+    transform: none;
+  }
+}
