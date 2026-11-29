@@ -35,6 +35,7 @@ interface ServerExamRoomProps {
   initialResult?: AttemptResultPayload | null;
   isTeacherGrading?: boolean;
   onExit: () => void;
+  onSubmitted?: (graded: AttemptResultPayload) => void;
   onGradedUpdate?: (updated: AttemptResultPayload) => void;
 }
 
@@ -60,6 +61,7 @@ export const ServerExamRoom: React.FC<ServerExamRoomProps> = ({
   initialResult = null,
   isTeacherGrading = false,
   onExit,
+  onSubmitted,
   onGradedUpdate,
 }) => {
   const [result, setResult] = useState<AttemptResultPayload | null>(initialResult);
@@ -177,13 +179,14 @@ export const ServerExamRoom: React.FC<ServerExamRoomProps> = ({
       );
       setResult(graded);
       setShowSubmitModal(false);
+      onSubmitted?.(graded);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       setSubmitError(err instanceof ApiClientError ? err.message : 'Không thể nộp bài lúc này.');
     } finally {
       setSubmitting(false);
     }
-  }, [session, submitting, isReviewMode]);
+  }, [session, submitting, isReviewMode, onSubmitted]);
 
   // Countdown timer synced to server expiresAt
   useEffect(() => {
@@ -360,7 +363,15 @@ export const ServerExamRoom: React.FC<ServerExamRoomProps> = ({
                   {examData.title}
                 </h1>
               </div>
-              <div className="flex items-center gap-3 text-xs font-bold text-[#4A443B] mt-0.5">
+              <div className="flex items-center gap-3 text-xs font-bold text-[#4A443B] mt-0.5 flex-wrap">
+                {(isReviewMode ? result!.attempt.student?.fullName : session?.attempt.studentFullName) && (
+                  <span className="px-1.5 py-0.5 bg-[#FFF9ED] border border-[#141414] text-[#141414]">
+                    Thí sinh:{' '}
+                    {isReviewMode
+                      ? result!.attempt.student?.fullName
+                      : session?.attempt.studentFullName}
+                  </span>
+                )}
                 <span className="font-mono-num">
                   {isReviewMode
                     ? `${result!.attempt.correctCount}/${result!.attempt.totalQuestions} đúng`

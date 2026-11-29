@@ -1,19 +1,31 @@
 export type UserRole = 'STUDENT' | 'TEACHER';
 
+export interface UserProfileFields {
+  phone?: string | null;
+  dateOfBirth?: string | null;
+  grade?: number | null;
+  className?: string | null;
+  school?: string | null;
+  targetBand?: string | null;
+  bio?: string | null;
+}
+
 export interface AuthUser {
   id: string;
   email: string;
   fullName: string;
+  isCustomName?: boolean;
   avatar: string | null;
   role: UserRole;
   status: string;
-  profile: {
-    grade?: number | null;
-    school?: string | null;
-    targetBand?: string | null;
-  };
+  profile: UserProfileFields;
   lastLoginAt: string;
   createdAt: string;
+}
+
+export interface UpdateProfilePayload {
+  fullName?: string;
+  profile?: UserProfileFields;
 }
 
 export interface AuthSessionData {

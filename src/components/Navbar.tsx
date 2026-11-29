@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   Bell,
   BookOpen,
@@ -11,12 +12,14 @@ import {
   LogIn,
   LogOut,
   Menu,
+  UserCog,
   Users,
   X,
 } from 'lucide-react';
 import type { AuthUser } from '../types/auth';
 import type { NotificationDto } from '../types/lms';
 import { fetchNotificationsApi, markAllNotificationsReadApi } from '../services/api';
+import { getHomePathForRole } from './RouteGuards';
 
 export type TeacherTab = 'overview' | 'classes' | 'exams' | 'assignments';
 export type StudentTab = 'home' | 'catalog' | 'history';
@@ -24,26 +27,24 @@ export type StudentTab = 'home' | 'catalog' | 'history';
 interface NavbarProps {
   user: AuthUser | null;
   authInitializing: boolean;
-  teacherTab: TeacherTab;
-  studentTab: StudentTab;
-  inExamRoom: boolean;
-  onSelectTeacherTab: (tab: TeacherTab) => void;
-  onSelectStudentTab: (tab: StudentTab) => void;
   onOpenLogin: () => void;
   onLogout: () => void;
+}
+
+interface NavItem {
+  to: string;
+  label: string;
+  icon: React.ReactNode;
+  end?: boolean;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   user,
   authInitializing,
-  teacherTab,
-  studentTab,
-  inExamRoom,
-  onSelectTeacherTab,
-  onSelectStudentTab,
   onOpenLogin,
   onLogout,
 }) => {
+  const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -52,6 +53,12 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const menuRef = useRef<HTMLDivElement | null>(null);
   const notifRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setMobileOpen(false);
+    setMenuOpen(false);
+    setNotifOpen(false);
+  }, [location.pathname]);
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -79,7 +86,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => {
       active = false;
     };
-  }, [user, teacherTab, studentTab, inExamRoom]);
+  }, [user, location.pathname]);
 
   const handleMarkAllRead = async () => {
     await markAllNotificationsReadApi().catch(() => {});
@@ -87,18 +94,25 @@ export const Navbar: React.FC<NavbarProps> = ({
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   };
 
-  const teacherItems: { id: TeacherTab; label: string; icon: React.ReactNode }[] = [
-    { id: 'overview', label: 'Tổng quan', icon: <LayoutDashboard className="w-4 h-4" /> },
-    { id: 'classes', label: 'Lớp học', icon: <Users className="w-4 h-4" /> },
-    { id: 'exams', label: 'Kho Đề', icon: <FolderKanban className="w-4 h-4" /> },
-    { id: 'assignments', label: 'Giao bài & Điểm', icon: <ClipboardList className="w-4 h-4" /> },
+  const teacherItems: NavItem[] = [
+    { to: '/teacher', label: 'Tổng quan', icon: <LayoutDashboard className="w-4 h-4" />, end: true },
+    { to: '/teacher/classes', label: 'Lớp học', icon: <Users className="w-4 h-4" /> },
+    { to: '/teacher/exams', label: 'Kho Đề', icon: <FolderKanban className="w-4 h-4" /> },
+    {
+      to: '/teacher/assignments',
+      label: 'Giao bài & Điểm',
+      icon: <ClipboardList className="w-4 h-4" />,
+    },
   ];
 
-  const studentItems: { id: StudentTab; label: string; icon: React.ReactNode }[] = [
-    { id: 'home', label: 'Trang chủ', icon: <LayoutDashboard className="w-4 h-4" /> },
-    { id: 'catalog', label: 'Kho Đề luyện', icon: <BookOpen className="w-4 h-4" /> },
-    { id: 'history', label: 'Lịch sử & Lỗi sai', icon: <History className="w-4 h-4" /> },
+  const studentItems: NavItem[] = [
+    { to: '/student', label: 'Trang chủ', icon: <LayoutDashboard className="w-4 h-4" />, end: true },
+    { to: '/student/exams', label: 'Kho Đề luyện', icon: <BookOpen className="w-4 h-4" /> },
+    { to: '/student/history', label: 'Lịch sử & Lỗi sai', icon: <History className="w-4 h-4" /> },
   ];
+
+  const navItems = user?.role === 'TEACHER' ? teacherItems : studentItems;
+  const brandHref = user ? getHomePathForRole(user.role) : '/';
 
   const initials = user?.fullName
     ? user.fullName
@@ -113,14 +127,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     <header className="sticky top-0 z-[100] bg-white/95 backdrop-blur-sm border-b-2 border-[#141414]">
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-4">
         {/* Brand */}
-        <button
-          type="button"
-          onClick={() => {
-            if (user?.role === 'TEACHER') onSelectTeacherTab('overview');
-            else if (user?.role === 'STUDENT') onSelectStudentTab('home');
-          }}
-          className="flex items-center gap-2.5 text-left nb-focus group"
-        >
+        <Link to={brandHref} className="flex items-center gap-2.5 text-left nb-focus group">
           <span className="w-9 h-9 bg-[#536632] text-white border-2 border-[#141414] shadow-[3px_3px_0_#141414] flex items-center justify-center font-display font-black text-base transition-transform duration-150 group-hover:translate-x-[1px] group-hover:translate-y-[1px] group-hover:shadow-[2px_2px_0_#141414]">
             JE
           </span>
@@ -136,48 +143,28 @@ export const Navbar: React.FC<NavbarProps> = ({
                   : 'ENGLISH LMS'}
             </div>
           </div>
-        </button>
+        </Link>
 
         {/* Role-Specific Desktop Navigation */}
         {user && (
           <nav aria-label="Điều hướng chính" className="hidden lg:flex items-center gap-1.5">
-            {user.role === 'TEACHER'
-              ? teacherItems.map((item) => {
-                  const active = !inExamRoom && teacherTab === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => onSelectTeacherTab(item.id)}
-                      className={`inline-flex items-center gap-2 px-3.5 py-2 border-2 font-display font-bold text-sm transition-all nb-focus ${
-                        active
-                          ? 'bg-[#FFE566] text-[#141414] border-[#141414] shadow-[3px_3px_0_#141414]'
-                          : 'bg-white text-[#141414] border-transparent hover:border-[#141414] hover:bg-[#FFF9ED]'
-                      }`}
-                    >
-                      {item.icon}
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                })
-              : studentItems.map((item) => {
-                  const active = !inExamRoom && studentTab === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => onSelectStudentTab(item.id)}
-                      className={`inline-flex items-center gap-2 px-3.5 py-2 border-2 font-display font-bold text-sm transition-all nb-focus ${
-                        active
-                          ? 'bg-[#FFE566] text-[#141414] border-[#141414] shadow-[3px_3px_0_#141414]'
-                          : 'bg-white text-[#141414] border-transparent hover:border-[#141414] hover:bg-[#FFF9ED]'
-                      }`}
-                    >
-                      {item.icon}
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                })}
+            {navItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  `inline-flex items-center gap-2 px-3.5 py-2 border-2 font-display font-bold text-sm transition-all nb-focus ${
+                    isActive
+                      ? 'bg-[#FFE566] text-[#141414] border-[#141414] shadow-[3px_3px_0_#141414]'
+                      : 'bg-white text-[#141414] border-transparent hover:border-[#141414] hover:bg-[#FFF9ED]'
+                  }`
+                }
+              >
+                {item.icon}
+                <span>{item.label}</span>
+              </NavLink>
+            ))}
           </nav>
         )}
 
@@ -298,7 +285,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                         {user.role === 'TEACHER' ? 'GIÁO VIÊN' : 'HỌC SINH'}
                       </span>
                     </div>
-                    <div className="p-2">
+                    <div className="p-2 space-y-1">
+                      <Link
+                        to="/profile"
+                        role="menuitem"
+                        onClick={() => setMenuOpen(false)}
+                        className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs font-display font-bold text-[#141414] hover:bg-[#FFF9ED] border border-transparent hover:border-[#141414]"
+                      >
+                        <UserCog className="w-4 h-4 text-[#536632]" />
+                        <span>Hồ sơ cá nhân</span>
+                      </Link>
                       <button
                         type="button"
                         role="menuitem"
@@ -341,28 +337,34 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Mobile Drawer */}
       {mobileOpen && user && (
         <div className="lg:hidden bg-[#FFF9ED] border-t-2 border-[#141414] px-4 py-3 space-y-2 shadow-[0_6px_0_#141414]">
-          {(user.role === 'TEACHER' ? teacherItems : studentItems).map((item) => {
-            const active =
-              !inExamRoom &&
-              (user.role === 'TEACHER' ? teacherTab === item.id : studentTab === item.id);
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  if (user.role === 'TEACHER') onSelectTeacherTab(item.id as TeacherTab);
-                  else onSelectStudentTab(item.id as StudentTab);
-                  setMobileOpen(false);
-                }}
-                className={`w-full flex items-center gap-2.5 px-4 py-2.5 border-2 border-[#141414] font-display font-bold text-sm ${
-                  active ? 'bg-[#FFE566] text-[#141414] shadow-[3px_3px_0_#141414]' : 'bg-white'
-                }`}
-              >
-                {item.icon}
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
+          {navItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              onClick={() => setMobileOpen(false)}
+              className={({ isActive }) =>
+                `w-full flex items-center gap-2.5 px-4 py-2.5 border-2 border-[#141414] font-display font-bold text-sm ${
+                  isActive ? 'bg-[#FFE566] text-[#141414] shadow-[3px_3px_0_#141414]' : 'bg-white'
+                }`
+              }
+            >
+              {item.icon}
+              <span>{item.label}</span>
+            </NavLink>
+          ))}
+          <NavLink
+            to="/profile"
+            onClick={() => setMobileOpen(false)}
+            className={({ isActive }) =>
+              `w-full flex items-center gap-2.5 px-4 py-2.5 border-2 border-[#141414] font-display font-bold text-sm ${
+                isActive ? 'bg-[#FFE566] text-[#141414] shadow-[3px_3px_0_#141414]' : 'bg-white'
+              }`
+            }
+          >
+            <UserCog className="w-4 h-4" />
+            <span>Hồ sơ cá nhân</span>
+          </NavLink>
         </div>
       )}
     </header>

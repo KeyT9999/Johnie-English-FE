@@ -66,6 +66,7 @@ export interface StudentAssignmentDto {
 export interface ActiveAttemptSession {
   attempt: {
     id: string;
+    studentFullName?: string;
     assignmentId: string | null;
     examId: string;
     attemptNumber: number;

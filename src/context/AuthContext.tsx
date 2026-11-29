@@ -1,11 +1,12 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { GoogleOAuthProvider } from '@react-oauth/google';
-import type { AuthUser } from '../types/auth';
+import type { AuthUser, UpdateProfilePayload } from '../types/auth';
 import {
   ApiClientError,
   postGoogleLogin,
   postLogout,
   postRefreshSession,
+  updateProfileApi,
 } from '../services/api';
 
 interface AuthContextValue {
@@ -15,6 +16,8 @@ interface AuthContextValue {
   error: string | null;
   clearError: () => void;
   loginWithGoogle: (credential: string) => Promise<AuthUser>;
+  updateProfile: (payload: UpdateProfilePayload) => Promise<AuthUser>;
+  syncUserFullName: (fullName: string) => void;
   logout: () => Promise<void>;
 }
 
@@ -67,6 +70,26 @@ const AuthStateProvider: React.FC<{ children: React.ReactNode }> = ({ children }
     }
   }, []);
 
+  const updateProfile = useCallback(async (payload: UpdateProfilePayload) => {
+    const res = await updateProfileApi(payload);
+    setUser(res.user);
+    return res.user;
+  }, []);
+
+  const syncUserFullName = useCallback((fullName: string) => {
+    const cleaned = fullName.trim().replace(/\s+/g, ' ');
+    if (!cleaned) return;
+    setUser((prev) =>
+      prev
+        ? {
+            ...prev,
+            fullName: cleaned,
+            isCustomName: true,
+          }
+        : prev
+    );
+  }, []);
+
   const logout = useCallback(async () => {
     setBusy(true);
     try {
@@ -86,6 +109,8 @@ const AuthStateProvider: React.FC<{ children: React.ReactNode }> = ({ children }
         error,
         clearError,
         loginWithGoogle,
+        updateProfile,
+        syncUserFullName,
         logout,
       }}
     >

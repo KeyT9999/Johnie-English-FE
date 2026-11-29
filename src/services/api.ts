@@ -1,4 +1,10 @@
-import type { ApiErrorPayload, ApiSuccess, AuthSessionData, AuthUser } from '../types/auth';
+import type {
+  ApiErrorPayload,
+  ApiSuccess,
+  AuthSessionData,
+  AuthUser,
+  UpdateProfilePayload,
+} from '../types/auth';
 import type {
   ClassroomDto,
   ClassStudentDto,
@@ -128,6 +134,15 @@ export async function postLogout(): Promise<void> {
 
 export async function getCurrentUser(): Promise<{ user: AuthUser }> {
   return request<{ user: AuthUser }>('/auth/me', { method: 'GET' });
+}
+
+export async function updateProfileApi(
+  payload: UpdateProfilePayload
+): Promise<{ user: AuthUser }> {
+  return request<{ user: AuthUser }>('/auth/profile', {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
 }
 
 export async function getTeacherCheck(): Promise<{
@@ -374,6 +389,7 @@ export async function downloadAssignmentCsvApi(assignmentId: string, fallbackNam
 export async function startAttemptApi(payload: {
   assignmentId?: string;
   examId?: string;
+  studentFullName?: string;
 }): Promise<ActiveAttemptSession> {
   return request('/attempts/start', {
     method: 'POST',
