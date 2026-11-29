@@ -8,6 +8,7 @@ import {
   FolderKanban,
   Loader2,
   PenTool,
+  UserPlus,
   Users,
 } from 'lucide-react';
 import type { AuthUser } from '../types/auth';
@@ -74,7 +75,14 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
             onClick={() => onNavigateTab('exams')}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FFE566] border-2 border-[#141414] font-display font-extrabold text-xs hover:bg-[#FDE047] nb-focus"
           >
-            <FolderKanban className="w-4 h-4" /> Thêm đề / Nhập PDF
+            <FolderKanban className="w-4 h-4" /> Kho Đề
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigateTab('teachers')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FFF9ED] border-2 border-[#141414] font-display font-bold text-xs hover:bg-[#FFE566] nb-focus"
+          >
+            <UserPlus className="w-4 h-4" /> Thêm giáo viên
           </button>
           <button
             type="button"

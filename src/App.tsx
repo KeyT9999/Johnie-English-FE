@@ -15,6 +15,7 @@ import { TeacherDashboard } from './components/TeacherDashboard';
 import { TeacherClassManager } from './components/TeacherClassManager';
 import { TeacherExamLibrary } from './components/TeacherExamLibrary';
 import { TeacherAssignmentsPanel } from './components/TeacherAssignmentsPanel';
+import { TeacherTeamManager } from './components/TeacherTeamManager';
 import { StudentHome } from './components/StudentHome';
 import { StudentExamCatalog } from './components/StudentExamCatalog';
 import { StudentHistoryView } from './components/StudentHistoryView';
@@ -28,6 +29,7 @@ const TEACHER_TAB_PATHS: Record<TeacherTab, string> = {
   classes: '/teacher/classes',
   exams: '/teacher/exams',
   assignments: '/teacher/assignments',
+  teachers: '/teacher/teachers',
 };
 
 function getPageTitle(pathname: string): string {
@@ -36,6 +38,7 @@ function getPageTitle(pathname: string): string {
   if (pathname.startsWith('/teacher/classes')) return 'Quản lý Lớp học · Johnie English';
   if (pathname.startsWith('/teacher/exams')) return 'Kho Đề Giáo viên · Johnie English';
   if (pathname.startsWith('/teacher/assignments')) return 'Giao bài & Bảng điểm · Johnie English';
+  if (pathname.startsWith('/teacher/teachers')) return 'Quản lý Giáo viên · Johnie English';
   if (pathname.startsWith('/teacher/grade')) return 'Chấm bài Học sinh · Johnie English';
   if (pathname === '/student') return 'Trang chủ Học sinh · Johnie English';
   if (pathname.startsWith('/student/exams')) return 'Kho Đề luyện tập · Johnie English';
@@ -172,6 +175,7 @@ export function App() {
                     />
                   }
                 />
+                <Route path="/teacher/teachers" element={<TeacherTeamManager />} />
               </Route>
 
               {/* Deep-linkable Teacher Grading View */}

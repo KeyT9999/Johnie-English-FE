@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, Clock, FileText, Layers, Loader2 } from 'lucide-react';
 import {
   GRADE_LEVELS,
@@ -99,15 +100,22 @@ export const StudentExamCatalog: React.FC<StudentExamCatalogProps> = ({ onStartE
             <span>Đang tải kho đề...</span>
           </div>
         ) : filteredUnits.length === 0 ? (
-          <div className="bg-white border-[3px] border-[#141414] shadow-[5px_5px_0_#141414] p-10 text-center space-y-2">
+          <div className="bg-white border-[3px] border-[#141414] shadow-[5px_5px_0_#141414] p-10 text-center space-y-3">
             <BookOpen className="w-10 h-10 text-[#6B655B] mx-auto" />
             <div className="font-display font-black text-lg text-[#141414]">
-              Chưa có đề luyện tập nào được xuất bản
+              Chưa có đề luyện tập nào từ giáo viên của bạn
             </div>
-            <p className="text-xs font-semibold text-[#4A443B]">
-              Khi giáo viên xuất bản đề trong Kho Đề, đề sẽ hiển thị tự động tại đây theo Khối &
-              Unit.
+            <p className="text-xs font-semibold text-[#4A443B] max-w-md mx-auto">
+              Hãy tham gia lớp học bằng mã lớp 6 ký tự từ giáo viên. Các Unit và đề thi mà giáo
+              viên của bạn xuất bản sẽ tự động hiển thị tại đây.
             </p>
+            <Link
+              to="/student"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#FFE566] text-[#141414] nb-btn font-display font-extrabold text-xs uppercase"
+            >
+              <span>Về Trang chủ nhập mã lớp</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
         ) : (
           <div className="space-y-5">
@@ -126,6 +134,11 @@ export const StudentExamCatalog: React.FC<StudentExamCatalogProps> = ({ onStartE
                       <h2 className="font-display font-black text-base text-[#141414]">
                         {unit.title}
                       </h2>
+                      {unit.teacherName && (
+                        <span className="font-mono-num text-[11px] font-bold px-2 py-0.5 bg-white border border-[#141414] text-[#4A443B]">
+                          GV: {unit.teacherName}
+                        </span>
+                      )}
                     </div>
                     <span className="font-mono-num text-xs font-bold text-[#4A443B] inline-flex items-center gap-1">
                       <Layers className="w-3.5 h-3.5" />

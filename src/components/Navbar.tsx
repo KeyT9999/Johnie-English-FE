@@ -13,6 +13,7 @@ import {
   LogOut,
   Menu,
   UserCog,
+  UserPlus,
   Users,
   X,
 } from 'lucide-react';
@@ -21,7 +22,7 @@ import type { NotificationDto } from '../types/lms';
 import { fetchNotificationsApi, markAllNotificationsReadApi } from '../services/api';
 import { getHomePathForRole } from './RouteGuards';
 
-export type TeacherTab = 'overview' | 'classes' | 'exams' | 'assignments';
+export type TeacherTab = 'overview' | 'classes' | 'exams' | 'assignments' | 'teachers';
 export type StudentTab = 'home' | 'catalog' | 'history';
 
 interface NavbarProps {
@@ -103,6 +104,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       label: 'Giao bài & Điểm',
       icon: <ClipboardList className="w-4 h-4" />,
     },
+    { to: '/teacher/teachers', label: 'Giáo viên', icon: <UserPlus className="w-4 h-4" /> },
   ];
 
   const studentItems: NavItem[] = [

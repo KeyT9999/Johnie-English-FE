@@ -146,6 +146,8 @@ export interface ExamData {
 
 export interface UnitDto {
   id: string;
+  teacherId?: string;
+  teacherName?: string;
   gradeCode: GradeLevelCode;
   gradeLabel: string;
   unitNumber: number;
@@ -158,6 +160,8 @@ export interface UnitDto {
 
 export interface ExamSummaryDto {
   id: string;
+  teacherId?: string;
+  teacherName?: string;
   gradeCode: GradeLevelCode;
   gradeLabel: string;
   unitId: string;

@@ -6,11 +6,9 @@ import {
   CheckCircle2,
   ChevronRight,
   Clock,
-  Database,
   Edit3,
   Eye,
   EyeOff,
-  FilePlus2,
   FileText,
   FolderPlus,
   Layers,
@@ -20,7 +18,7 @@ import {
   Save,
   Sparkles,
   Trash2,
-  Upload,
+  UploadCloud,
   X,
 } from 'lucide-react';
 import {
@@ -45,8 +43,7 @@ import {
   deleteUnitApi,
   fetchExamByIdApi,
   fetchExamTree,
-  importPdfExamApi,
-  seedSampleExamApi,
+  importExamFileApi,
   updateExamApi,
 } from '../services/api';
 
@@ -120,6 +117,7 @@ interface BuilderDraft {
   unitId: string;
   title: string;
   subtitle: string;
+  sourceFile?: string;
   durationMinutes: number;
   status: ExamStatus;
   sections: ExamSection[];
@@ -139,10 +137,7 @@ export const TeacherExamLibrary: React.FC<TeacherExamLibraryProps> = ({ onPlayEx
   const [exams, setExams] = useState<ExamSummaryDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [seeding, setSeeding] = useState(false);
-  const [importingPdf, setImportingPdf] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const pdfInputRef = React.useRef<HTMLInputElement | null>(null);
 
   // Selected Grade & Unit in 3-tier hierarchy
   const [selectedGrade, setSelectedGrade] = useState<GradeLevelCode>('LOP_11');
@@ -159,8 +154,11 @@ export const TeacherExamLibrary: React.FC<TeacherExamLibraryProps> = ({ onPlayEx
   const [builder, setBuilder] = useState<BuilderDraft | null>(null);
   const [activeBuilderSec, setActiveBuilderSec] = useState<string>('A');
   const [savingExam, setSavingExam] = useState(false);
+  const [importingFile, setImportingFile] = useState(false);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
   const [builderError, setBuilderError] = useState<string | null>(null);
   const [builderSavedMsg, setBuilderSavedMsg] = useState<string | null>(null);
+  const examFileInputRef = React.useRef<HTMLInputElement | null>(null);
 
   const loadTree = useCallback(async () => {
     setLoading(true);
@@ -216,20 +214,6 @@ export const TeacherExamLibrary: React.FC<TeacherExamLibraryProps> = ({ onPlayEx
     });
     return map;
   }, [exams]);
-
-  const handleSeedSample = async () => {
-    setSeeding(true);
-    setError(null);
-    try {
-      await seedSampleExamApi();
-      await loadTree();
-      setSelectedGrade('LOP_11');
-    } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Không thể nạp đề mẫu.');
-    } finally {
-      setSeeding(false);
-    }
-  };
 
   const openAddUnitModal = () => {
     const nextNum =
@@ -337,52 +321,6 @@ export const TeacherExamLibrary: React.FC<TeacherExamLibraryProps> = ({ onPlayEx
     onPlayExamId(examId);
   };
 
-  const handleUploadPdfFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-
-    setImportingPdf(true);
-    setError(null);
-    try {
-      const { draft } = await importPdfExamApi(file);
-
-      // Ensure at least one Unit exists in the selected grade so teacher can save immediately
-      let targetUnitId = unitsInGrade[0]?.id ?? units[0]?.id ?? '';
-      if (!targetUnitId) {
-        const { unit } = await createUnitApi({
-          gradeCode: selectedGrade,
-          unitNumber: 1,
-          title: 'Unit 1',
-          description: `Tạo tự động khi nhập ${file.name}`,
-        });
-        setUnits((prev) => [...prev, unit]);
-        targetUnitId = unit.id;
-      }
-
-      setBuilder({
-        editingExamId: null,
-        gradeCode: selectedGrade,
-        unitId: targetUnitId,
-        title: draft.title,
-        subtitle: draft.subtitle,
-        durationMinutes: draft.durationMinutes,
-        status: 'DRAFT',
-        sections: draft.sections,
-        questions: draft.questions,
-      });
-      setActiveBuilderSec(draft.sections[0]?.code ?? 'A');
-      setBuilderError(null);
-      setBuilderSavedMsg(draft.parserNote);
-    } catch (err) {
-      setError(
-        err instanceof ApiClientError ? err.message : 'Không thể phân tích file PDF vừa tải lên.'
-      );
-    } finally {
-      setImportingPdf(false);
-    }
-  };
-
   const handleToggleExamStatus = async (ex: ExamSummaryDto) => {
     const nextStatus: ExamStatus = ex.status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED';
     setBusyId(`status-${ex.id}`);
@@ -411,6 +349,39 @@ export const TeacherExamLibrary: React.FC<TeacherExamLibraryProps> = ({ onPlayEx
       );
     } finally {
       setBusyId(null);
+    }
+  };
+
+  const handleAutoFillFromFile = async (file: File | undefined) => {
+    if (!file || !builder) return;
+    setImportingFile(true);
+    setBuilderError(null);
+    setBuilderSavedMsg(null);
+    try {
+      const { draft } = await importExamFileApi(file);
+      setBuilder((prev) =>
+        prev
+          ? {
+              ...prev,
+              title: draft.title || prev.title,
+              subtitle: draft.subtitle || prev.subtitle,
+              sourceFile: draft.sourceFile,
+              durationMinutes: draft.durationMinutes || prev.durationMinutes,
+              sections: draft.sections,
+              questions: draft.questions,
+            }
+          : prev
+      );
+      setActiveBuilderSec(draft.sections[0]?.code ?? 'A');
+      setBuilderSavedMsg(draft.parserNote);
+    } catch (err) {
+      setBuilderError(
+        err instanceof ApiClientError
+          ? err.message
+          : 'Không thể đọc và tách nội dung từ file vừa chọn.'
+      );
+    } finally {
+      setImportingFile(false);
     }
   };
 
@@ -563,6 +534,7 @@ export const TeacherExamLibrary: React.FC<TeacherExamLibraryProps> = ({ onPlayEx
           unitId: builder.unitId,
           title: builder.title.trim(),
           subtitle: builder.subtitle.trim(),
+          sourceFile: builder.sourceFile,
           durationMinutes: builder.durationMinutes,
           status: builder.status,
           sections: builder.sections,
@@ -672,6 +644,86 @@ export const TeacherExamLibrary: React.FC<TeacherExamLibraryProps> = ({ onPlayEx
             <span>{builderSavedMsg}</span>
           </div>
         )}
+
+        {/* Auto-Fill Exam From File Dropzone (PDF, Word DOCX/DOC, TXT, MD, RTF) */}
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDraggingFile(true);
+          }}
+          onDragLeave={() => setIsDraggingFile(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setIsDraggingFile(false);
+            const dropped = e.dataTransfer.files?.[0];
+            if (dropped) void handleAutoFillFromFile(dropped);
+          }}
+          className={`border-[3px] border-dashed border-[#141414] p-5 transition-colors ${
+            isDraggingFile
+              ? 'bg-[#FFE566] shadow-[5px_5px_0_#141414]'
+              : 'bg-white shadow-[5px_5px_0_#141414]'
+          }`}
+        >
+          <input
+            ref={examFileInputRef}
+            type="file"
+            accept=".pdf,.docx,.doc,.txt,.md,.rtf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword,text/plain"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (file) void handleAutoFillFromFile(file);
+            }}
+            className="hidden"
+          />
+
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex items-start gap-3.5">
+              <div className="w-12 h-12 shrink-0 bg-[#FFE566] border-2 border-[#141414] shadow-[3px_3px_0_#141414] flex items-center justify-center">
+                {importingFile ? (
+                  <Loader2 className="w-6 h-6 animate-spin text-[#141414]" />
+                ) : (
+                  <UploadCloud className="w-6 h-6 text-[#141414]" />
+                )}
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1 font-mono-num text-[11px] font-black uppercase px-2 py-0.5 bg-[#141414] text-[#FFE566]">
+                    <Sparkles className="w-3 h-3" />
+                    TỰ ĐỘNG ĐIỀN ĐỀ TỪ FILE
+                  </span>
+                  <span className="font-mono-num text-[11px] font-bold text-[#4A443B]">
+                    PDF · DOCX · DOC · TXT · MD (≤ 15MB)
+                  </span>
+                </div>
+                <p className="text-sm font-bold text-[#141414]">
+                  {importingFile
+                    ? 'AI đang đọc file, suy luận đáp án đúng & tự động điền toàn bộ đề bài (thường mất 5–20 giây)...'
+                    : 'Kéo thả hoặc chọn file đề thi bất kỳ — AI tự đọc, phân dạng câu hỏi, giải đáp án và điền sẵn bên dưới.'}
+                </p>
+                {builder.sourceFile && !importingFile && (
+                  <p className="text-xs font-mono-num font-bold text-[#15803D]">
+                    File đã nạp: {builder.sourceFile} ({builder.sections.length} phần ·{' '}
+                    {builder.questions.length} câu)
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled={importingFile}
+              onClick={() => examFileInputRef.current?.click()}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#141414] text-white nb-btn nb-focus font-display font-extrabold text-xs uppercase shrink-0 disabled:opacity-60"
+            >
+              {importingFile ? (
+                <Loader2 className="w-4 h-4 animate-spin text-[#FFE566]" />
+              ) : (
+                <UploadCloud className="w-4 h-4 text-[#FFE566]" />
+              )}
+              <span>{importingFile ? 'Đang đọc file...' : 'Chọn file PDF / Word'}</span>
+            </button>
+          </div>
+        </div>
 
         {/* Exam Metadata Card */}
         <div className="bg-[#FFF9E3] border-[3px] border-[#141414] shadow-[5px_5px_0_#141414] p-5 grid grid-cols-1 md:grid-cols-12 gap-4">
@@ -1260,53 +1312,13 @@ export const TeacherExamLibrary: React.FC<TeacherExamLibraryProps> = ({ onPlayEx
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <input
-            ref={pdfInputRef}
-            type="file"
-            accept=".pdf,application/pdf"
-            onChange={handleUploadPdfFile}
-            className="hidden"
-          />
-          <button
-            type="button"
-            onClick={() => pdfInputRef.current?.click()}
-            disabled={importingPdf}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#141414] text-white nb-btn nb-focus font-display font-extrabold text-xs"
-          >
-            {importingPdf ? (
-              <Loader2 className="w-4 h-4 animate-spin text-[#FFE566]" />
-            ) : (
-              <Upload className="w-4 h-4 text-[#FFE566]" />
-            )}
-            <span>{importingPdf ? 'Đang tách PDF...' : 'Nhập đề từ file PDF'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleSeedSample}
-            disabled={seeding}
-            className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#EFF6FF] text-[#1D4ED8] nb-btn nb-focus font-display font-extrabold text-xs"
-          >
-            {seeding ? <Loader2 className="w-4 h-4 animate-spin" /> : <Database className="w-4 h-4" />}
-            <span>Nạp GS 11 · Unit 4</span>
-          </button>
-
           <button
             type="button"
             onClick={openAddUnitModal}
-            className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#FFE566] text-[#141414] nb-btn nb-focus font-display font-extrabold text-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FFE566] text-[#141414] nb-btn nb-focus font-display font-extrabold text-xs"
           >
             <FolderPlus className="w-4 h-4" />
             <span>Thêm Unit</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => openCreateExamBuilder()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#536632] text-white nb-btn nb-focus font-display font-extrabold text-xs"
-          >
-            <FilePlus2 className="w-4 h-4" />
-            <span>Thêm Đề mới</span>
           </button>
         </div>
       </div>
@@ -1401,17 +1413,6 @@ export const TeacherExamLibrary: React.FC<TeacherExamLibraryProps> = ({ onPlayEx
                   <FolderPlus className="w-4 h-4" />
                   <span>Tạo Unit đầu tiên cho {gradeMeta.label}</span>
                 </button>
-                {selectedGrade === 'LOP_11' && (
-                  <button
-                    type="button"
-                    onClick={handleSeedSample}
-                    disabled={seeding}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#FFE566] text-[#141414] nb-btn nb-focus font-display font-extrabold text-sm"
-                  >
-                    <Sparkles className="w-4 h-4" />
-                    <span>Nạp sẵn đề mẫu Unit 4 (40 câu PDF)</span>
-                  </button>
-                )}
               </div>
             </div>
           ) : (

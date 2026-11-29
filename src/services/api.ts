@@ -30,6 +30,7 @@ import type {
   StudentDashboardDto,
   TeacherAssignmentDto,
   TeacherDashboardDto,
+  TeacherEntryDto,
 } from '../types/lms';
 
 const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) || 'http://localhost:4000/api';
@@ -284,9 +285,12 @@ export async function deleteExamApi(examId: string): Promise<{ deleted: boolean 
   });
 }
 
-// ==================== REAL PDF IMPORT API ====================
+// ==================== MULTI-FORMAT EXAM FILE IMPORT (PDF, DOCX, DOC, TXT, MD, RTF) ====================
 
-export async function importPdfExamApi(file: File): Promise<{ draft: ParsedPdfDraftDto }> {
+export async function importExamFileApi(
+  file: File,
+  retryOnUnauthorized = true
+): Promise<{ draft: ParsedPdfDraftDto }> {
   const form = new FormData();
   form.append('file', file);
 
@@ -295,12 +299,22 @@ export async function importPdfExamApi(file: File): Promise<{ draft: ParsedPdfDr
     headers.set('Authorization', `Bearer ${inMemoryAccessToken}`);
   }
 
-  const res = await fetch(`${API_BASE}/exams/import-pdf`, {
+  const res = await fetch(`${API_BASE}/exams/import-file`, {
     method: 'POST',
     headers,
     body: form,
     credentials: 'include',
   });
+
+  if (res.status === 401 && retryOnUnauthorized) {
+    try {
+      const refreshed = await postRefreshSession();
+      setAccessToken(refreshed.accessToken);
+      return importExamFileApi(file, false);
+    } catch {
+      setAccessToken(null);
+    }
+  }
 
   const json = (await res.json().catch(() => null)) as
     | ApiSuccess<{ draft: ParsedPdfDraftDto }>
@@ -311,12 +325,14 @@ export async function importPdfExamApi(file: File): Promise<{ draft: ParsedPdfDr
     const errPayload = json && !json.success ? json.error : null;
     throw new ApiClientError(
       res.status,
-      errPayload?.code ?? 'PDF_IMPORT_FAILED',
-      errPayload?.message ?? 'Không thể nhập file PDF.'
+      errPayload?.code ?? 'EXAM_FILE_IMPORT_FAILED',
+      errPayload?.message ?? 'Không thể đọc nội dung file đề.'
     );
   }
   return json.data;
 }
+
+export const importPdfExamApi = importExamFileApi;
 
 // ==================== ASSIGNMENTS, ATTEMPTS & GRADING APIs ====================
 
@@ -465,4 +481,26 @@ export async function fetchNotificationsApi(): Promise<{
 
 export async function markAllNotificationsReadApi(): Promise<{ ok: boolean }> {
   return request('/dashboard/notifications/read-all', { method: 'PATCH' });
+}
+
+// ==================== TEACHER TEAM MANAGEMENT ====================
+
+export async function fetchTeachersApi(): Promise<{ teachers: TeacherEntryDto[] }> {
+  return request<{ teachers: TeacherEntryDto[] }>('/teachers', { method: 'GET' });
+}
+
+export async function addTeacherByEmailApi(email: string): Promise<{
+  teacher: TeacherEntryDto;
+  upgradedExistingUser: boolean;
+}> {
+  return request('/teachers', {
+    method: 'POST',
+    body: JSON.stringify({ email: email.trim().toLowerCase() }),
+  });
+}
+
+export async function removeTeacherByEmailApi(email: string): Promise<{ removed: boolean }> {
+  return request(`/teachers/${encodeURIComponent(email.trim().toLowerCase())}`, {
+    method: 'DELETE',
+  });
 }

@@ -268,4 +268,22 @@ export interface ParsedPdfDraftDto {
   sections: ExamSection[];
   questions: ExamQuestion[];
   parserNote: string;
+  detectedAnswerCount?: number;
+}
+
+export type ParsedExamDraftDto = ParsedPdfDraftDto;
+
+export interface TeacherEntryDto {
+  email: string;
+  userId: string | null;
+  fullName: string | null;
+  avatar: string | null;
+  status: 'ACTIVE' | 'PENDING';
+  isRoot: boolean;
+  isSelf: boolean;
+  classCount: number;
+  unitCount: number;
+  examCount: number;
+  addedByEmail: string | null;
+  createdAt: string;
 }
