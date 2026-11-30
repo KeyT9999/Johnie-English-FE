@@ -32,6 +32,16 @@ import type {
   TeacherDashboardDto,
   TeacherEntryDto,
 } from '../types/lms';
+import type {
+  AiVocabDraftDto,
+  PersonalWordDto,
+  SrsRating,
+  VocabProgressItemDto,
+  VocabSetDetailDto,
+  VocabSetStatus,
+  VocabTreeData,
+  VocabWord,
+} from '../types/vocab';
 
 const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) || 'http://localhost:4000/api';
 
@@ -502,5 +512,113 @@ export async function addTeacherByEmailApi(email: string): Promise<{
 export async function removeTeacherByEmailApi(email: string): Promise<{ removed: boolean }> {
   return request(`/teachers/${encodeURIComponent(email.trim().toLowerCase())}`, {
     method: 'DELETE',
+  });
+}
+
+// ==================== VOCABULARY STUDIO & SRS APIs ====================
+
+export async function fetchVocabTreeApi(): Promise<VocabTreeData> {
+  return request<VocabTreeData>('/vocab/tree', { method: 'GET' });
+}
+
+export async function fetchVocabSetByIdApi(setId: string): Promise<{ set: VocabSetDetailDto }> {
+  return request<{ set: VocabSetDetailDto }>(`/vocab/sets/${setId}`, { method: 'GET' });
+}
+
+export async function createVocabSetApi(payload: {
+  unitId: string;
+  title: string;
+  description?: string;
+  status: VocabSetStatus;
+  words: VocabWord[];
+}): Promise<{ set: VocabSetDetailDto }> {
+  return request('/vocab/sets', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateVocabSetApi(
+  setId: string,
+  payload: {
+    unitId?: string;
+    title?: string;
+    description?: string;
+    status?: VocabSetStatus;
+    words?: VocabWord[];
+  }
+): Promise<{ set: VocabSetDetailDto }> {
+  return request(`/vocab/sets/${setId}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteVocabSetApi(setId: string): Promise<{ deleted: boolean }> {
+  return request(`/vocab/sets/${setId}`, { method: 'DELETE' });
+}
+
+export async function aiGenerateVocabApi(payload: {
+  unitId: string;
+  mode: 'word_list' | 'topic';
+  input: string;
+  count?: number;
+}): Promise<{ draft: AiVocabDraftDto }> {
+  return request('/vocab/ai-generate', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function aiExtractVocabFromExamApi(
+  examId: string,
+  count?: number
+): Promise<{ draft: AiVocabDraftDto }> {
+  return request(`/vocab/ai-from-exam/${examId}`, {
+    method: 'POST',
+    body: JSON.stringify({ count }),
+  });
+}
+
+export async function recordVocabReviewApi(
+  setId: string,
+  items: { wordId: string; rating: SrsRating }[]
+): Promise<{ updated: Record<string, VocabProgressItemDto>; xpEarned: number }> {
+  return request(`/vocab/sets/${setId}/review`, {
+    method: 'POST',
+    body: JSON.stringify({ items }),
+  });
+}
+
+export async function fetchPersonalWordsApi(): Promise<{ words: PersonalWordDto[] }> {
+  return request('/vocab/personal', { method: 'GET' });
+}
+
+export async function savePersonalWordApi(
+  payload: Partial<VocabWord> & { sourceLabel?: string }
+): Promise<{ word: PersonalWordDto }> {
+  return request('/vocab/personal', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function togglePersonalWordMasteredApi(
+  wordId: string
+): Promise<{ word: PersonalWordDto }> {
+  return request(`/vocab/personal/${wordId}/toggle`, { method: 'PATCH' });
+}
+
+export async function deletePersonalWordApi(wordId: string): Promise<{ deleted: boolean }> {
+  return request(`/vocab/personal/${wordId}`, { method: 'DELETE' });
+}
+
+export async function aiLookupWordApi(
+  term: string,
+  context?: string
+): Promise<{ word: VocabWord; providerLabel: string }> {
+  return request('/vocab/lookup', {
+    method: 'POST',
+    body: JSON.stringify({ term, context }),
   });
 }

@@ -6,6 +6,7 @@ import {
   ClipboardList,
   Eye,
   FolderKanban,
+  Layers,
   Loader2,
   PenTool,
   UserPlus,
@@ -76,6 +77,13 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FFE566] border-2 border-[#141414] font-display font-extrabold text-xs hover:bg-[#FDE047] nb-focus"
           >
             <FolderKanban className="w-4 h-4" /> Kho Đề
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigateTab('vocab')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#F3E8FF] border-2 border-[#141414] font-display font-extrabold text-xs text-[#7B3FD1] hover:bg-[#E9D5FF] nb-focus"
+          >
+            <Layers className="w-4 h-4" /> Từ vựng AI
           </button>
           <button
             type="button"

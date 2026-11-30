@@ -16,9 +16,11 @@ import { TeacherClassManager } from './components/TeacherClassManager';
 import { TeacherExamLibrary } from './components/TeacherExamLibrary';
 import { TeacherAssignmentsPanel } from './components/TeacherAssignmentsPanel';
 import { TeacherTeamManager } from './components/TeacherTeamManager';
+import { TeacherVocabManager } from './components/TeacherVocabManager';
 import { StudentHome } from './components/StudentHome';
 import { StudentExamCatalog } from './components/StudentExamCatalog';
 import { StudentHistoryView } from './components/StudentHistoryView';
+import { StudentVocabPortal } from './pages/StudentVocabPortal';
 import { ExamRoutePage } from './pages/ExamRoutePage';
 import { AttemptReviewRoutePage } from './pages/AttemptReviewRoutePage';
 import { ProfilePage } from './pages/ProfilePage';
@@ -28,6 +30,7 @@ const TEACHER_TAB_PATHS: Record<TeacherTab, string> = {
   overview: '/teacher',
   classes: '/teacher/classes',
   exams: '/teacher/exams',
+  vocab: '/teacher/vocab',
   assignments: '/teacher/assignments',
   teachers: '/teacher/teachers',
 };
@@ -37,10 +40,14 @@ function getPageTitle(pathname: string): string {
   if (pathname === '/teacher') return 'Tổng quan Giáo viên · Johnie English';
   if (pathname.startsWith('/teacher/classes')) return 'Quản lý Lớp học · Johnie English';
   if (pathname.startsWith('/teacher/exams')) return 'Kho Đề Giáo viên · Johnie English';
+  if (pathname.startsWith('/teacher/vocab')) return 'Kho Từ vựng AI · Johnie English';
   if (pathname.startsWith('/teacher/assignments')) return 'Giao bài & Bảng điểm · Johnie English';
   if (pathname.startsWith('/teacher/teachers')) return 'Quản lý Giáo viên · Johnie English';
   if (pathname.startsWith('/teacher/grade')) return 'Chấm bài Học sinh · Johnie English';
   if (pathname === '/student') return 'Trang chủ Học sinh · Johnie English';
+  if (pathname.startsWith('/student/vocab') || pathname.startsWith('/vocab/')) {
+    return 'Phòng luyện Từ vựng · Johnie English';
+  }
   if (pathname.startsWith('/student/exams')) return 'Kho Đề luyện tập · Johnie English';
   if (pathname.startsWith('/student/history')) return 'Lịch sử & Sổ tay lỗi sai · Johnie English';
   if (pathname.startsWith('/exam/')) return 'Phòng làm bài · Johnie English';
@@ -53,7 +60,12 @@ function canUserAccessPath(user: AuthUser, path: string): boolean {
   if (!path || path === '/') return false;
   if (path.startsWith('/teacher')) return user.role === 'TEACHER';
   if (path.startsWith('/student')) return user.role === 'STUDENT';
-  if (path.startsWith('/exam/') || path.startsWith('/review/') || path.startsWith('/profile')) {
+  if (
+    path.startsWith('/exam/') ||
+    path.startsWith('/review/') ||
+    path.startsWith('/profile') ||
+    path.startsWith('/vocab/')
+  ) {
     return true;
   }
   return false;
@@ -164,6 +176,14 @@ export function App() {
                   }
                 />
                 <Route
+                  path="/teacher/vocab"
+                  element={
+                    <TeacherVocabManager
+                      onPracticeSetId={(setId) => navigate(`/vocab/${setId}`)}
+                    />
+                  }
+                />
+                <Route
                   path="/teacher/assignments"
                   element={
                     <TeacherAssignmentsPanel
@@ -203,12 +223,15 @@ export function App() {
                           state: { returnTo: '/student' },
                         })
                       }
+                      onOpenVocab={() => navigate('/student/vocab')}
                       onOpenCatalog={() => navigate('/student/exams')}
                       onOpenHistory={() => navigate('/student/history')}
                     />
                   ) : null
                 }
               />
+              <Route path="/student/vocab" element={<StudentVocabPortal />} />
+              <Route path="/student/vocab/:setId" element={<StudentVocabPortal />} />
               <Route
                 path="/student/exams"
                 element={
@@ -238,6 +261,7 @@ export function App() {
             {/* ==================== SHARED AUTHENTICATED ROUTES (Profile, Exam & Review) ==================== */}
             <Route element={<RequireAuth />}>
               <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/vocab/:setId" element={<StudentVocabPortal />} />
               <Route
                 path="/exam/assignment/:assignmentId"
                 element={<ExamRoutePage mode="assignment" />}

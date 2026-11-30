@@ -9,6 +9,7 @@ import {
   Eye,
   FileText,
   KeyRound,
+  Layers,
   Loader2,
   Play,
   School,
@@ -31,6 +32,7 @@ interface StudentHomeProps {
   user: AuthUser;
   onStartAssignment: (assignmentId: string) => void;
   onReviewAttempt: (attemptId: string) => void;
+  onOpenVocab: () => void;
   onOpenCatalog: () => void;
   onOpenHistory: () => void;
 }
@@ -50,6 +52,7 @@ export const StudentHome: React.FC<StudentHomeProps> = ({
   user,
   onStartAssignment,
   onReviewAttempt,
+  onOpenVocab,
   onOpenCatalog,
   onOpenHistory,
 }) => {
@@ -391,6 +394,25 @@ export const StudentHome: React.FC<StudentHomeProps> = ({
             </div>
 
             {/* Compact Shortcuts */}
+            <button
+              type="button"
+              onClick={onOpenVocab}
+              className="w-full p-4 bg-[#7B3FD1] text-white border-[3px] border-[#141414] shadow-[4px_4px_0_#141414] text-left flex items-center justify-between gap-3 hover:translate-x-[1px] hover:translate-y-[1px] transition-transform nb-focus"
+            >
+              <div>
+                <div className="inline-flex items-center gap-1.5 font-mono-num text-[10px] font-black px-1.5 py-0.5 bg-[#FFE566] text-[#141414] mb-1">
+                  <Layers className="w-3 h-3" /> FLASHCARD 3D · SRS · GAME
+                </div>
+                <div className="font-display font-black text-base uppercase">
+                  Học Từ vựng & Từ điển AI
+                </div>
+                <div className="text-xs font-semibold text-white/90 mt-0.5">
+                  Lật thẻ, nghe gõ, ghép cặp & sổ từ cá nhân
+                </div>
+              </div>
+              <ArrowRight className="w-5 h-5 text-[#FFE566] shrink-0" />
+            </button>
+
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"

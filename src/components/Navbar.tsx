@@ -8,6 +8,7 @@ import {
   ClipboardList,
   FolderKanban,
   History,
+  Layers,
   LayoutDashboard,
   LogIn,
   LogOut,
@@ -22,8 +23,8 @@ import type { NotificationDto } from '../types/lms';
 import { fetchNotificationsApi, markAllNotificationsReadApi } from '../services/api';
 import { getHomePathForRole } from './RouteGuards';
 
-export type TeacherTab = 'overview' | 'classes' | 'exams' | 'assignments' | 'teachers';
-export type StudentTab = 'home' | 'catalog' | 'history';
+export type TeacherTab = 'overview' | 'classes' | 'exams' | 'vocab' | 'assignments' | 'teachers';
+export type StudentTab = 'home' | 'vocab' | 'catalog' | 'history';
 
 interface NavbarProps {
   user: AuthUser | null;
@@ -99,6 +100,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     { to: '/teacher', label: 'Tổng quan', icon: <LayoutDashboard className="w-4 h-4" />, end: true },
     { to: '/teacher/classes', label: 'Lớp học', icon: <Users className="w-4 h-4" /> },
     { to: '/teacher/exams', label: 'Kho Đề', icon: <FolderKanban className="w-4 h-4" /> },
+    { to: '/teacher/vocab', label: 'Từ vựng', icon: <Layers className="w-4 h-4" /> },
     {
       to: '/teacher/assignments',
       label: 'Giao bài & Điểm',
@@ -109,6 +111,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const studentItems: NavItem[] = [
     { to: '/student', label: 'Trang chủ', icon: <LayoutDashboard className="w-4 h-4" />, end: true },
+    { to: '/student/vocab', label: 'Từ vựng', icon: <Layers className="w-4 h-4" /> },
     { to: '/student/exams', label: 'Kho Đề luyện', icon: <BookOpen className="w-4 h-4" /> },
     { to: '/student/history', label: 'Lịch sử & Lỗi sai', icon: <History className="w-4 h-4" /> },
   ];
