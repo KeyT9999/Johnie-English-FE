@@ -13,19 +13,25 @@ import {
   Keyboard,
   Layers,
   ListChecks,
+  Rocket,
   RotateCcw,
   Sparkles,
+  Swords,
   Timer,
   Trophy,
   Volume2,
+  VolumeX,
   XCircle,
 } from 'lucide-react';
 import type { SrsRating, VocabProgressItemDto, VocabWord } from '../types/vocab';
 import { recordVocabReviewApi, savePersonalWordApi } from '../services/api';
+import { retroSfx } from '../utils/retroSfx';
 import { speakEnglish, type AccentCode } from '../utils/speech';
+import { AstroMeteorGame } from './AstroMeteorGame';
 import { PixelAstroCarrotDuo } from './PixelArtwork';
+import { SpaceBossBattleGame } from './SpaceBossBattleGame';
 
-export type VocabPracticeMode = 'flashcard' | 'spelling' | 'match' | 'quiz';
+export type VocabPracticeMode = 'flashcard' | 'spelling' | 'match' | 'quiz' | 'meteor' | 'boss';
 
 interface VocabPracticeArenaProps {
   setId: string | null; // null = Personal Wordbook mode
@@ -140,6 +146,7 @@ export const VocabPracticeArena: React.FC<VocabPracticeArenaProps> = ({
   const [mode, setMode] = useState<VocabPracticeMode>(initialMode);
   const [accent, setAccent] = useState<AccentCode>('US');
   const [slowMode, setSlowMode] = useState(false);
+  const [sfxMuted, setSfxMuted] = useState(() => retroSfx.isMuted());
   const [progressMap, setProgressMap] = useState<Record<string, VocabProgressItemDto>>(initialProgress);
   const [sessionXp, setSessionXp] = useState(0);
   const [savedTerms, setSavedTerms] = useState<Set<string>>(new Set());
@@ -550,6 +557,24 @@ export const VocabPracticeArena: React.FC<VocabPracticeArenaProps> = ({
               <span>{slowMode ? '0.7x' : '1.0x'}</span>
             </button>
 
+            <button
+              type="button"
+              onClick={() => {
+                setSfxMuted((prev) => {
+                  const next = !prev;
+                  retroSfx.setMuted(next);
+                  return next;
+                });
+              }}
+              title={sfxMuted ? 'Bật âm thanh game 8-bit' : 'Tắt âm thanh game 8-bit'}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 border-2 border-[#141414] font-mono-num text-xs font-bold ${
+                sfxMuted ? 'bg-[#FEF2F2] text-[#C81E1E]' : 'bg-white text-[#141414] hover:bg-[#FFF9ED]'
+              }`}
+            >
+              {sfxMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+              <span className="hidden sm:inline">{sfxMuted ? 'SFX Tắt' : 'SFX 8-bit'}</span>
+            </button>
+
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#ECFDF5] border-2 border-[#15803D] font-mono-num text-xs font-black text-[#15803D]">
               <Sparkles className="w-3.5 h-3.5" />
               <span>+{sessionXp} XP</span>
@@ -566,15 +591,47 @@ export const VocabPracticeArena: React.FC<VocabPracticeArenaProps> = ({
           </div>
         </div>
 
-        {/* 4 Practice Mode Tabs */}
+        {/* 6 Practice & Arcade Game Mode Tabs */}
         <div className="bg-[#FFF9ED] border-t-2 border-[#141414]">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-2 overflow-x-auto">
             {(
               [
-                { id: 'flashcard', label: 'Flashcard 3D · SRS', icon: <Layers className="w-4 h-4" /> },
-                { id: 'spelling', label: 'Nghe & Gõ chính tả', icon: <Keyboard className="w-4 h-4" /> },
-                { id: 'match', label: 'Ghép cặp tốc độ', icon: <Gamepad2 className="w-4 h-4" /> },
-                { id: 'quiz', label: 'Trắc nghiệm ngữ cảnh', icon: <ListChecks className="w-4 h-4" /> },
+                {
+                  id: 'flashcard',
+                  label: 'Flashcard 3D · SRS',
+                  icon: <Layers className="w-4 h-4" />,
+                  activeBg: 'bg-[#7B3FD1] text-white',
+                },
+                {
+                  id: 'spelling',
+                  label: 'Nghe & Gõ',
+                  icon: <Keyboard className="w-4 h-4" />,
+                  activeBg: 'bg-[#2F63E0] text-white',
+                },
+                {
+                  id: 'match',
+                  label: 'Ghép cặp',
+                  icon: <Gamepad2 className="w-4 h-4" />,
+                  activeBg: 'bg-[#FFE566] text-[#141414]',
+                },
+                {
+                  id: 'quiz',
+                  label: 'Trắc nghiệm',
+                  icon: <ListChecks className="w-4 h-4" />,
+                  activeBg: 'bg-[#118259] text-white',
+                },
+                {
+                  id: 'meteor',
+                  label: 'Bắn Thiên Thạch',
+                  icon: <Rocket className="w-4 h-4" />,
+                  activeBg: 'bg-[#ED7A13] text-[#141414]',
+                },
+                {
+                  id: 'boss',
+                  label: 'Đấu Trùm Boss',
+                  icon: <Swords className="w-4 h-4" />,
+                  activeBg: 'bg-[#C81E1E] text-white',
+                },
               ] as const
             ).map((tab) => {
               const active = mode === tab.id;
@@ -585,7 +642,7 @@ export const VocabPracticeArena: React.FC<VocabPracticeArenaProps> = ({
                   onClick={() => setMode(tab.id)}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 border-2 font-display font-extrabold text-xs whitespace-nowrap transition-all nb-focus ${
                     active
-                      ? 'bg-[#7B3FD1] text-white border-[#141414] shadow-[3px_3px_0_#141414]'
+                      ? `${tab.activeBg} border-[#141414] shadow-[3px_3px_0_#141414]`
                       : 'bg-white text-[#141414] border-[#141414] hover:bg-[#FFE566]'
                   }`}
                 >
@@ -1425,6 +1482,16 @@ export const VocabPracticeArena: React.FC<VocabPracticeArenaProps> = ({
               </div>
             )}
           </div>
+        )}
+
+        {/* ==================== MODE 5: ASTRO METEOR 60 FPS ARCADE ==================== */}
+        {mode === 'meteor' && (
+          <AstroMeteorGame words={words} speak={speak} onRecordSrs={submitSrsRating} />
+        )}
+
+        {/* ==================== MODE 6: SPACE BOSS BATTLE RPG ==================== */}
+        {mode === 'boss' && (
+          <SpaceBossBattleGame words={words} speak={speak} onRecordSrs={submitSrsRating} />
         )}
       </div>
     </div>

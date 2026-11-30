@@ -14,8 +14,10 @@ import {
   ListChecks,
   Loader2,
   Play,
+  Rocket,
   Search,
   Sparkles,
+  Swords,
   Trash2,
   Volume2,
 } from 'lucide-react';
@@ -506,36 +508,55 @@ export const StudentVocabPortal: React.FC = () => {
                                 )}
                               </div>
 
-                              {/* 4 Quick Mode Launch Buttons */}
-                              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t-2 border-dashed border-[#141414]/40">
-                                <button
-                                  type="button"
-                                  onClick={() => launchSet(s, 'flashcard')}
-                                  className="inline-flex items-center justify-center gap-1 px-2.5 py-2 bg-[#7B3FD1] text-white border-2 border-[#141414] font-display font-extrabold text-[11px] hover:bg-[#6D28D9] nb-focus"
-                                >
-                                  <Layers className="w-3.5 h-3.5" /> Flashcard
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => launchSet(s, 'spelling')}
-                                  className="inline-flex items-center justify-center gap-1 px-2.5 py-2 bg-[#2F63E0] text-white border-2 border-[#141414] font-display font-extrabold text-[11px] hover:bg-[#1D4ED8] nb-focus"
-                                >
-                                  <Keyboard className="w-3.5 h-3.5" /> Nghe gõ
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => launchSet(s, 'match')}
-                                  className="inline-flex items-center justify-center gap-1 px-2.5 py-2 bg-[#FFE566] text-[#141414] border-2 border-[#141414] font-display font-extrabold text-[11px] hover:bg-[#FDE047] nb-focus"
-                                >
-                                  <Gamepad2 className="w-3.5 h-3.5" /> Ghép cặp
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => launchSet(s, 'quiz')}
-                                  className="inline-flex items-center justify-center gap-1 px-2.5 py-2 bg-[#118259] text-white border-2 border-[#141414] font-display font-extrabold text-[11px] hover:bg-[#0D6E4B] nb-focus"
-                                >
-                                  <ListChecks className="w-3.5 h-3.5" /> Quiz
-                                </button>
+                              {/* 6 Quick Mode Launch Buttons (4 Study Modes + 2 Astronaut Arcade Games) */}
+                              <div className="space-y-2 pt-2 border-t-2 border-dashed border-[#141414]/40">
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => launchSet(s, 'flashcard')}
+                                    className="inline-flex items-center justify-center gap-1 px-2.5 py-2 bg-[#7B3FD1] text-white border-2 border-[#141414] font-display font-extrabold text-[11px] hover:bg-[#6D28D9] nb-focus"
+                                  >
+                                    <Layers className="w-3.5 h-3.5" /> Flashcard
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => launchSet(s, 'spelling')}
+                                    className="inline-flex items-center justify-center gap-1 px-2.5 py-2 bg-[#2F63E0] text-white border-2 border-[#141414] font-display font-extrabold text-[11px] hover:bg-[#1D4ED8] nb-focus"
+                                  >
+                                    <Keyboard className="w-3.5 h-3.5" /> Nghe gõ
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => launchSet(s, 'match')}
+                                    className="inline-flex items-center justify-center gap-1 px-2.5 py-2 bg-[#FFE566] text-[#141414] border-2 border-[#141414] font-display font-extrabold text-[11px] hover:bg-[#FDE047] nb-focus"
+                                  >
+                                    <Gamepad2 className="w-3.5 h-3.5" /> Ghép cặp
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => launchSet(s, 'quiz')}
+                                    className="inline-flex items-center justify-center gap-1 px-2.5 py-2 bg-[#118259] text-white border-2 border-[#141414] font-display font-extrabold text-[11px] hover:bg-[#0D6E4B] nb-focus"
+                                  >
+                                    <ListChecks className="w-3.5 h-3.5" /> Quiz
+                                  </button>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => launchSet(s, 'meteor')}
+                                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-[#ED7A13] text-[#141414] border-2 border-[#141414] shadow-[2px_2px_0_#141414] font-display font-black text-xs uppercase hover:bg-[#FF9F1C] nb-focus"
+                                  >
+                                    <Rocket className="w-3.5 h-3.5" /> Bắn Thiên Thạch
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => launchSet(s, 'boss')}
+                                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-[#C81E1E] text-white border-2 border-[#141414] shadow-[2px_2px_0_#141414] font-display font-black text-xs uppercase hover:bg-[#B91C1C] nb-focus"
+                                  >
+                                    <Swords className="w-3.5 h-3.5 text-[#FFE566]" /> Đấu Trùm Boss
+                                  </button>
+                                </div>
                               </div>
                             </div>
                           );
@@ -686,14 +707,32 @@ export const StudentVocabPortal: React.FC = () => {
                   Sổ từ vựng cá nhân của bạn ({personalWords.length} từ)
                 </h2>
                 {personalWords.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => navigate('/student/vocab/personal', { state: { mode: 'flashcard' } })}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#141414] text-white nb-btn font-display font-extrabold text-xs uppercase"
-                  >
-                    <Play className="w-3.5 h-3.5 text-[#FFE566]" />
-                    <span>Luyện Sổ từ (4 chế độ)</span>
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => navigate('/student/vocab/personal', { state: { mode: 'flashcard' } })}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#141414] text-white nb-btn font-display font-extrabold text-xs uppercase"
+                    >
+                      <Play className="w-3.5 h-3.5 text-[#FFE566]" />
+                      <span>Luyện Flashcard</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/student/vocab/personal', { state: { mode: 'meteor' } })}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#ED7A13] text-[#141414] nb-btn font-display font-black text-xs uppercase"
+                    >
+                      <Rocket className="w-3.5 h-3.5" />
+                      <span>Bắn Thiên Thạch</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/student/vocab/personal', { state: { mode: 'boss' } })}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#C81E1E] text-white nb-btn font-display font-black text-xs uppercase"
+                    >
+                      <Swords className="w-3.5 h-3.5 text-[#FFE566]" />
+                      <span>Đấu Boss</span>
+                    </button>
+                  </div>
                 )}
               </div>
 
