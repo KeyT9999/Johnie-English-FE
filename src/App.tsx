@@ -78,11 +78,30 @@ export function App() {
 
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const pendingRedirectRef = useRef<string | null>(null);
+  const isExamFocusRoute = location.pathname.startsWith('/exam/');
 
   // Scroll to top & update browser document title on route transitions
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
     document.title = getPageTitle(location.pathname);
+
+    // Ensure fullscreen is cleanly exited whenever leaving an active exam route
+    if (!location.pathname.startsWith('/exam/')) {
+      const doc = document as Document & {
+        webkitFullscreenElement?: Element | null;
+        webkitExitFullscreen?: () => Promise<void> | void;
+      };
+      if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+        try {
+          const p = doc.exitFullscreen?.() ?? doc.webkitExitFullscreen?.();
+          if (p && typeof (p as Promise<void>).catch === 'function') {
+            (p as Promise<void>).catch(() => {});
+          }
+        } catch {
+          // Ignore browser fullscreen exit restrictions
+        }
+      }
+    }
   }, [location.pathname]);
 
   // Auto-open login modal when redirected from a protected route while signed out
@@ -116,16 +135,22 @@ export function App() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Navbar
-        user={user}
-        authInitializing={initializing}
-        onOpenLogin={() => setAuthModalOpen(true)}
-        onLogout={handleLogout}
-      />
+      {!isExamFocusRoute && (
+        <Navbar
+          user={user}
+          authInitializing={initializing}
+          onOpenLogin={() => setAuthModalOpen(true)}
+          onLogout={handleLogout}
+        />
+      )}
 
       <main className="flex-1">
         {initializing ? (
-          <div className="min-h-[calc(100vh-68px)] bg-[#FFF9ED] flex items-center justify-center gap-2.5 font-display font-bold text-sm text-[#4A443B]">
+          <div
+            className={`${
+              isExamFocusRoute ? 'min-h-screen' : 'min-h-[calc(100vh-68px)]'
+            } bg-[#FFF9ED] flex items-center justify-center gap-2.5 font-display font-bold text-sm text-[#4A443B]`}
+          >
             <Loader2 className="w-5 h-5 animate-spin text-[#536632]" />
             <span>Đang khôi phục phiên đăng nhập...</span>
           </div>

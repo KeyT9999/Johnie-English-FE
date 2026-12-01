@@ -1,5 +1,133 @@
 import type { ExamQuestion, ExamSection } from './exam';
 
+export type AntiCheatMode = 'RELAXED' | 'MONITORED' | 'STRICT';
+
+export interface AntiCheatConfig {
+  mode: AntiCheatMode;
+  requireFullscreen: boolean;
+  maxViolations: number;
+  shuffleOptions: boolean;
+  shuffleQuestions: boolean;
+  blockCopyPaste: boolean;
+  enableWatermark: boolean;
+}
+
+export type ProctoringViolationType =
+  | 'FULLSCREEN_EXIT'
+  | 'TAB_SWITCH'
+  | 'WINDOW_BLUR'
+  | 'SPLIT_SCREEN'
+  | 'COPY_ATTEMPT'
+  | 'PASTE_ATTEMPT'
+  | 'DEVTOOLS_SHORTCUT'
+  | 'MULTI_SESSION'
+  | 'SPEED_ANOMALY';
+
+export type TrustLevel = 'HIGH' | 'MEDIUM' | 'LOW';
+
+export interface ProctoringLogEntry {
+  type: ProctoringViolationType;
+  message: string;
+  durationSeconds?: number;
+  questionId?: number;
+  timestamp: string;
+}
+
+export interface ProctoringSummary {
+  violationCount: number;
+  totalAwaySeconds: number;
+  trustLevel: TrustLevel;
+  autoSubmittedByViolation: boolean;
+  logs: ProctoringLogEntry[];
+}
+
+export interface ReportViolationPayload {
+  type: ProctoringViolationType;
+  message?: string;
+  durationSeconds?: number;
+  questionId?: number;
+  sessionToken?: string;
+  answers?: StudentAnswerPayload[];
+  flaggedQuestionIds?: number[];
+}
+
+export interface ViolationResponse {
+  violationCount: number;
+  maxViolations: number;
+  totalAwaySeconds: number;
+  trustLevel: TrustLevel;
+  autoSubmitted: boolean;
+  result?: AttemptResultPayload;
+}
+
+export const DEFAULT_ANTI_CHEAT_CONFIG: AntiCheatConfig = {
+  mode: 'MONITORED',
+  requireFullscreen: true,
+  maxViolations: 3,
+  shuffleOptions: true,
+  shuffleQuestions: false,
+  blockCopyPaste: true,
+  enableWatermark: true,
+};
+
+export const RELAXED_ANTI_CHEAT_CONFIG: AntiCheatConfig = {
+  mode: 'RELAXED',
+  requireFullscreen: false,
+  maxViolations: 3,
+  shuffleOptions: false,
+  shuffleQuestions: false,
+  blockCopyPaste: false,
+  enableWatermark: false,
+};
+
+export const ANTI_CHEAT_PRESETS: Record<AntiCheatMode, AntiCheatConfig> = {
+  RELAXED: { ...RELAXED_ANTI_CHEAT_CONFIG },
+  MONITORED: { ...DEFAULT_ANTI_CHEAT_CONFIG },
+  STRICT: {
+    mode: 'STRICT',
+    requireFullscreen: true,
+    maxViolations: 3,
+    shuffleOptions: true,
+    shuffleQuestions: false,
+    blockCopyPaste: true,
+    enableWatermark: true,
+  },
+};
+
+export const PROCTORING_VIOLATION_LABELS: Record<ProctoringViolationType, string> = {
+  FULLSCREEN_EXIT: 'Thoát toàn màn hình',
+  TAB_SWITCH: 'Chuyển tab trình duyệt',
+  WINDOW_BLUR: 'Rời cửa sổ thi',
+  SPLIT_SCREEN: 'Chia đôi / thu nhỏ cửa sổ',
+  COPY_ATTEMPT: 'Cố sao chép đề thi',
+  PASTE_ATTEMPT: 'Cố dán (Paste) nội dung',
+  DEVTOOLS_SHORTCUT: 'Phím tắt DevTools / Chụp màn hình',
+  MULTI_SESSION: 'Trùng phiên thi (nhiều tab/thiết bị)',
+  SPEED_ANOMALY: 'Tốc độ làm bài bất thường',
+};
+
+export function resolveAntiCheatConfig(
+  cfg?: Partial<AntiCheatConfig> | null
+): AntiCheatConfig {
+  const mode: AntiCheatMode =
+    cfg?.mode === 'RELAXED' || cfg?.mode === 'MONITORED' || cfg?.mode === 'STRICT'
+      ? cfg.mode
+      : DEFAULT_ANTI_CHEAT_CONFIG.mode;
+  const base = ANTI_CHEAT_PRESETS[mode];
+  return {
+    mode,
+    requireFullscreen: cfg?.requireFullscreen ?? base.requireFullscreen,
+    maxViolations:
+      typeof cfg?.maxViolations === 'number' && Number.isFinite(cfg.maxViolations)
+        ? Math.max(1, Math.min(20, Math.round(cfg.maxViolations)))
+        : base.maxViolations,
+    shuffleOptions: cfg?.shuffleOptions ?? base.shuffleOptions,
+    shuffleQuestions: cfg?.shuffleQuestions ?? base.shuffleQuestions,
+    blockCopyPaste: cfg?.blockCopyPaste ?? base.blockCopyPaste,
+    enableWatermark: cfg?.enableWatermark ?? base.enableWatermark,
+  };
+}
+
 export interface StudentAnswerPayload {
   questionId: number;
   selectedOptionIds?: string[];
@@ -28,6 +156,7 @@ export interface TeacherAssignmentDto {
   dueAt: string | null;
   maxAttempts: number;
   showAnswersAfterSubmit: boolean;
+  antiCheatConfig?: AntiCheatConfig;
   status: 'ACTIVE' | 'CLOSED';
   questionCount: number;
   totalStudents: number;
@@ -36,6 +165,8 @@ export interface TeacherAssignmentDto {
   averageScore10: number | null;
   createdAt: string;
 }
+
+export type AssignmentSummaryDto = TeacherAssignmentDto;
 
 export interface StudentAssignmentDto {
   id: string;
@@ -50,6 +181,7 @@ export interface StudentAssignmentDto {
   dueAt: string | null;
   maxAttempts: number;
   showAnswersAfterSubmit: boolean;
+  antiCheatConfig?: AntiCheatConfig;
   status: 'ACTIVE' | 'CLOSED';
   questionCount: number;
   myAttemptCount: number;
@@ -64,6 +196,7 @@ export interface StudentAssignmentDto {
 }
 
 export interface ActiveAttemptSession {
+  antiCheatConfig?: AntiCheatConfig;
   attempt: {
     id: string;
     studentFullName?: string;
@@ -76,6 +209,8 @@ export interface ActiveAttemptSession {
     remainingSeconds: number;
     answers: StudentAnswerPayload[];
     flaggedQuestionIds: number[];
+    sessionToken?: string;
+    proctoring?: ProctoringSummary;
   };
   exam: {
     id: string;
@@ -92,6 +227,7 @@ export interface ActiveAttemptSession {
 }
 
 export interface AttemptResultPayload {
+  antiCheatConfig?: AntiCheatConfig;
   attempt: {
     id: string;
     assignmentId: string | null;
@@ -121,6 +257,7 @@ export interface AttemptResultPayload {
     needsManualGrading: boolean;
     teacherFeedback: string;
     gradedAt: string | null;
+    proctoring?: ProctoringSummary;
   };
   showAnswers: boolean;
   exam: {
@@ -151,12 +288,14 @@ export interface AssignmentReportDto {
     dueAt: string | null;
     questionCount: number;
     status: 'ACTIVE' | 'CLOSED';
+    antiCheatConfig?: AntiCheatConfig;
   };
   summary: {
     totalStudents: number;
     submittedCount: number;
     pendingManualCount: number;
     averageScore10: number | null;
+    flaggedCount?: number;
   };
   rows: {
     studentId: string;
@@ -173,6 +312,7 @@ export interface AssignmentReportDto {
     needsManualGrading: boolean;
     submittedAt: string | null;
     teacherFeedback: string;
+    proctoring?: ProctoringSummary | null;
   }[];
 }
 

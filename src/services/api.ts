@@ -21,16 +21,19 @@ import type {
 } from '../types/exam';
 import type {
   ActiveAttemptSession,
+  AntiCheatConfig,
   AssignmentReportDto,
   AttemptResultPayload,
   NotificationDto,
   ParsedPdfDraftDto,
+  ReportViolationPayload,
   StudentAnswerPayload,
   StudentAssignmentDto,
   StudentDashboardDto,
   TeacherAssignmentDto,
   TeacherDashboardDto,
   TeacherEntryDto,
+  ViolationResponse,
 } from '../types/lms';
 import type {
   AiVocabDraftDto,
@@ -363,10 +366,21 @@ export async function createAssignmentApi(payload: {
   dueAt?: string | null;
   maxAttempts?: number;
   showAnswersAfterSubmit?: boolean;
+  antiCheatConfig?: Partial<AntiCheatConfig>;
 }): Promise<{ assignment: TeacherAssignmentDto }> {
   return request('/assignments', {
     method: 'POST',
     body: JSON.stringify(payload),
+  });
+}
+
+export async function updateAssignmentAntiCheatApi(
+  assignmentId: string,
+  antiCheatConfig: Partial<AntiCheatConfig>
+): Promise<{ assignment: TeacherAssignmentDto }> {
+  return request(`/assignments/${assignmentId}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ antiCheatConfig }),
   });
 }
 
@@ -426,22 +440,42 @@ export async function startAttemptApi(payload: {
 export async function autosaveAttemptApi(
   attemptId: string,
   answers: StudentAnswerPayload[],
-  flaggedQuestionIds: number[]
+  flaggedQuestionIds: number[],
+  sessionToken?: string
 ): Promise<{ savedAt: string; answeredCount: number; remainingSeconds: number }> {
   return request(`/attempts/${attemptId}/answers`, {
     method: 'PUT',
-    body: JSON.stringify({ answers, flaggedQuestionIds }),
+    body: JSON.stringify({
+      answers,
+      flaggedQuestionIds,
+      ...(sessionToken ? { sessionToken } : {}),
+    }),
   });
 }
 
 export async function submitAttemptApi(
   attemptId: string,
   answers: StudentAnswerPayload[],
-  flaggedQuestionIds: number[]
+  flaggedQuestionIds: number[],
+  sessionToken?: string
 ): Promise<AttemptResultPayload> {
   return request(`/attempts/${attemptId}/submit`, {
     method: 'POST',
-    body: JSON.stringify({ answers, flaggedQuestionIds }),
+    body: JSON.stringify({
+      answers,
+      flaggedQuestionIds,
+      ...(sessionToken ? { sessionToken } : {}),
+    }),
+  });
+}
+
+export async function reportAttemptViolationApi(
+  attemptId: string,
+  payload: ReportViolationPayload
+): Promise<ViolationResponse> {
+  return request(`/attempts/${attemptId}/violation`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
   });
 }
 

@@ -13,12 +13,20 @@ import {
   Loader2,
   Play,
   School,
+  Shield,
+  ShieldAlert,
+  ShieldCheck,
   Trophy,
   Users,
 } from 'lucide-react';
 import type { AuthUser } from '../types/auth';
 import type { ClassroomDto } from '../types/classroom';
-import type { StudentAssignmentDto, StudentDashboardDto } from '../types/lms';
+import {
+  resolveAntiCheatConfig,
+  type AntiCheatConfig,
+  type StudentAssignmentDto,
+  type StudentDashboardDto,
+} from '../types/lms';
 import {
   ApiClientError,
   fetchMyClasses,
@@ -46,6 +54,40 @@ function formatDeadline(iso: string | null): string {
     hour: '2-digit',
     minute: '2-digit',
   });
+}
+
+function renderStudentSecurityBadge(cfgInput?: Partial<AntiCheatConfig> | null) {
+  const cfg = resolveAntiCheatConfig(cfgInput);
+  if (cfg.mode === 'STRICT') {
+    return (
+      <span className="inline-flex items-center gap-1.5 font-mono-num text-[11px] font-extrabold px-2.5 py-1 bg-[#FEF2F2] border-2 border-[#C81E1E] text-[#C81E1E] shadow-[2px_2px_0_#141414]">
+        <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
+        <span>
+          {cfg.requireFullscreen
+            ? `Thi nghiêm ngặt · Toàn màn hình (tối đa ${cfg.maxViolations} lỗi)`
+            : `Thi nghiêm ngặt · Tối đa ${cfg.maxViolations} lỗi`}
+        </span>
+      </span>
+    );
+  }
+  if (cfg.mode === 'MONITORED') {
+    return (
+      <span className="inline-flex items-center gap-1.5 font-mono-num text-[11px] font-extrabold px-2.5 py-1 bg-[#EEF2FF] border-2 border-[#3730A3] text-[#3730A3] shadow-[2px_2px_0_#141414]">
+        <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+        <span>
+          {cfg.requireFullscreen
+            ? 'Phòng thi giám sát · Toàn màn hình'
+            : 'Phòng thi giám sát'}
+        </span>
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1.5 font-mono-num text-[11px] font-bold px-2.5 py-0.5 bg-[#F4F1EA] border border-[#141414] text-[#4A443B]">
+      <Shield className="w-3.5 h-3.5 shrink-0" />
+      <span>Luyện tập tự do</span>
+    </span>
+  );
 }
 
 export const StudentHome: React.FC<StudentHomeProps> = ({
@@ -253,6 +295,9 @@ export const StudentHome: React.FC<StudentHomeProps> = ({
                         {a.instructions && (
                           <p className="text-xs font-semibold text-[#4A443B]">{a.instructions}</p>
                         )}
+                        <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                          {renderStudentSecurityBadge(a.antiCheatConfig)}
+                        </div>
                         <div className="flex flex-wrap items-center gap-3 text-xs font-mono-num font-bold text-[#4A443B]">
                           <span className="inline-flex items-center gap-1">
                             <FileText className="w-3.5 h-3.5 text-[#2F63E0]" />
